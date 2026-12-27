@@ -4,6 +4,9 @@ import random
 import re
 import sys
 from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -346,6 +349,23 @@ def send(message):
         raise RuntimeError(f"Telegram error: {result}")
 
 
+
+# ---------- Write today.json (source of truth for the Holli app) ----------
+
+def write_today_json(data):
+    """Save today's celebration so the Holli app shows the same day as the channel."""
+    payload = {
+        "date": datetime.now(ZoneInfo("Asia/Tehran")).strftime("%Y-%m-%d"),
+        "emoji": data["emoji"],
+        "name_en": data["name_en"],
+        "name_fa": data["name_fa"],
+        "description_en": data["description_en"],
+        "description_fa": data["description_fa"],
+    }
+    path = Path(__file__).resolve().parent / "today.json"
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {path} for {payload['date']}: {payload['name_en']}")
+
 # ---------- Main ----------
 
 def main():
@@ -373,6 +393,7 @@ def main():
     send(persian)
 
     print("Both messages sent successfully!")
+    write_today_json(content)
 
 
 if __name__ == "__main__":
